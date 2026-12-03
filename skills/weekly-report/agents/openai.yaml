@@ -1,0 +1,4 @@
+interface:
+  display_name: "Weekly Report"
+  short_description: "Generate factual reports from Git activity"
+  default_prompt: "Use $weekly-report to generate one factual HTML report from the supplied Git context."

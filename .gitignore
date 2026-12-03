@@ -1,0 +1,11 @@
+node_modules/
+out/
+docs/
+dist/
+.kilo/
+*.vsix
+.env
+.env.*
+!.env.example
+.DS_Store
+PROJECT_ROADMAP_AND_STATUS.md

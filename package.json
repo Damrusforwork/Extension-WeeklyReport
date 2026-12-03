@@ -1,0 +1,293 @@
+{
+  "name": "weekly-report-vscode",
+  "displayName": "Weekly Report",
+  "description": "Generate one factual HTML weekly report from recent Git activity.",
+  "version": "0.6.24",
+  "publisher": "damrussiri",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && node test/core.test.js",
+    "package": "npm test && node scripts/package.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.96.0",
+    "typescript": "^5.7.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "weeklyReport.generate",
+        "title": "Weekly Report: Generate",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.chooseFoldersAndGenerate",
+        "title": "Weekly Report: Select Projects and Generate",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.openLatest",
+        "title": "Weekly Report: Open Latest Report",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.openSettings",
+        "title": "Weekly Report: Open Settings",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.showScanResult",
+        "title": "Weekly Report: Show Scan Result",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.selectScanFolders",
+        "title": "Weekly Report: Select Scan Folders",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.manageStyleGuides",
+        "title": "Weekly Report: Manage Style Guides",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.detectAuthorEmail",
+        "title": "Weekly Report: Detect Author Email",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.previewReport",
+        "title": "Weekly Report: Preview Report",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.manageApiProviders",
+        "title": "Weekly Report: Manage API Providers",
+        "category": "Weekly Report"
+      },
+      {
+        "command": "weeklyReport.showSetup",
+        "title": "Weekly Report: Open Setup",
+        "category": "Weekly Report"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "weeklyReport",
+          "title": "Weekly Report",
+          "icon": "icons/weekly-report.svg"
+        }
+      ]
+    },
+    "views": {
+      "weeklyReport": [
+        {
+          "type": "webview",
+          "id": "weeklyReport.setup",
+          "name": "Weekly Report"
+        }
+      ]
+    },
+    "configuration": [
+      {
+        "title": "Weekly Report: Scan",
+        "properties": {
+          "weeklyReport.scan.folders": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": [],
+            "description": "Root folders to scan for Git repositories."
+          },
+          "weeklyReport.scan.maxDepth": {
+            "type": "number",
+            "default": 3,
+            "minimum": 0,
+            "maximum": 12,
+            "description": "Maximum directory depth below each scan folder."
+          },
+          "weeklyReport.scan.authorMode": {
+            "type": "string",
+            "enum": ["gitConfig", "manual", "multiple"],
+            "default": "gitConfig",
+            "description": "Use each repository's Git email or the configured author email list."
+          },
+          "weeklyReport.scan.authorEmails": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": [],
+            "description": "Exact author emails used by manual or multiple author mode."
+          },
+          "weeklyReport.scan.includeMergeCommits": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include merge commits in the report."
+          },
+          "weeklyReport.scan.skipEmptyRepositories": {
+            "type": "boolean",
+            "default": true,
+            "description": "Exclude repositories with no matching commits."
+          },
+          "weeklyReport.scan.gitPath": {
+            "type": "string",
+            "default": "git",
+            "description": "Git executable name or absolute path."
+          },
+          "weeklyReport.scan.includeGitStats": {
+            "type": "boolean",
+            "default": true,
+            "description": "Collect insertions, deletions, and files changed."
+          },
+          "weeklyReport.scan.includeChangedFiles": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include changed file paths without reading file contents."
+          }
+        }
+      },
+      {
+        "title": "Weekly Report: Period",
+        "properties": {
+          "weeklyReport.period.days": {
+            "type": "number",
+            "default": 7,
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Number of local calendar days to include, including today."
+          },
+          "weeklyReport.period.startDate": {
+            "type": "string",
+            "default": "",
+            "description": "Custom report start date (YYYY-MM-DD). Empty uses the rolling period."
+          },
+          "weeklyReport.period.endDate": {
+            "type": "string",
+            "default": "",
+            "description": "Custom report end date (YYYY-MM-DD). Empty uses the rolling period."
+          }
+        }
+      },
+      {
+        "title": "Weekly Report: Output",
+        "properties": {
+          "weeklyReport.output.folder": {
+            "type": "string",
+            "default": "",
+            "description": "Report output folder. Empty uses ~/weekly-reports."
+          },
+          "weeklyReport.output.openAfterGenerate": {
+            "type": "boolean",
+            "default": true,
+            "description": "Open the generated HTML report in the default browser."
+          },
+          "weeklyReport.output.language": {
+            "type": "string",
+            "enum": ["th", "en"],
+            "default": "th",
+            "description": "Language requested from Kilo Code for report summaries."
+          },
+          "weeklyReport.output.generateHtml": {
+            "type": "boolean",
+            "default": true,
+            "description": "Generate the HTML report file."
+          },
+          "weeklyReport.output.generateMd": {
+            "type": "boolean",
+            "default": true,
+            "description": "Generate the Markdown git log summary file."
+          },
+          "weeklyReport.output.generatePrompt": {
+            "type": "boolean",
+            "default": true,
+            "description": "Generate the Kilo prompt file for AI handoff."
+          },
+          "weeklyReport.output.generatePdf": {
+            "type": "boolean",
+            "default": false,
+            "description": "Export the HTML report to PDF via a headless browser. Enables HTML automatically."
+          },
+          "weeklyReport.output.generateJson": {
+            "type": "boolean",
+            "default": false,
+            "description": "Export raw commit data as JSON for spreadsheets and automation."
+          },
+          "weeklyReport.output.generateCsv": {
+            "type": "boolean",
+            "default": false,
+            "description": "Export raw commit data as CSV (one row per commit)."
+          },
+          "weeklyReport.output.autoDate": {
+            "type": "boolean",
+            "default": true,
+            "description": "Append an automatic numeric date to output file names (e.g. weekly_report_21-9_25-9_2026). Off uses the typed base name only."
+          },
+          "weeklyReport.output.htmlFileName": {
+            "type": "string",
+            "default": "weekly_report",
+            "description": "Base name for the HTML report file (date suffix is appended when output.autoDate is on)."
+          },
+          "weeklyReport.output.mdFileName": {
+            "type": "string",
+            "default": "weekly_summary",
+            "description": "Base name for the Markdown summary file (date suffix is appended when output.autoDate is on)."
+          },
+          "weeklyReport.output.pdfFileName": {
+            "type": "string",
+            "default": "weekly_report",
+            "description": "Base name for the PDF export file (date suffix is appended when output.autoDate is on)."
+          },
+          "weeklyReport.output.jsonFileName": {
+            "type": "string",
+            "default": "weekly_report_data",
+            "description": "Base name for the JSON data file (date suffix is appended when output.autoDate is on)."
+          },
+          "weeklyReport.output.csvFileName": {
+            "type": "string",
+            "default": "weekly_report_data",
+            "description": "Base name for the CSV data file (date suffix is appended when output.autoDate is on)."
+          },
+          "weeklyReport.output.reportBaseUrl": {
+            "type": "string",
+            "default": "",
+            "description": "Public base URL for published weekly report files (used for Week Picker links to other weeks). Empty disables the Week Picker."
+          },
+          "weeklyReport.output.reportIndexPath": {
+            "type": "string",
+            "default": "",
+            "description": "Absolute path to the report index file listing published report filenames (one per line). Empty disables Week Picker and index updates."
+          }
+        }
+      },
+      {
+        "title": "Weekly Report: Schedule",
+        "properties": {
+          "weeklyReport.schedule.enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate the report automatically on schedule."
+          },
+          "weeklyReport.schedule.weekday": {
+            "type": "string",
+            "enum": ["everyday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+            "default": "friday",
+            "description": "Scheduled day (local time)."
+          },
+          "weeklyReport.schedule.time": {
+            "type": "string",
+            "default": "17:00",
+            "description": "Scheduled time as HH:MM (24h, local time)."
+          }
+        }
+      }
+    ]
+  }
+}

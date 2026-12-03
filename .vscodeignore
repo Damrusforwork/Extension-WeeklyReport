@@ -1,0 +1,13 @@
+.vscode/**
+.git/**
+.kilo/**
+node_modules/**
+src/**
+test/**
+scripts/**
+dist/**
+docs/**
+tsconfig.json
+package-lock.json
+*.vsix
+.env*
